@@ -1,219 +1,231 @@
 # Store Rating Platform
 
-A full-stack web application that allows users to submit ratings (1–5) for registered stores. Built with ReactJS, ExpressJS, and MySQL.
-
----
-
-## Project Overview
-
-The platform supports three user roles:
-- **System Administrator** — Manages users and stores, views analytics dashboard
-- **Normal User** — Browses stores, submits and updates ratings
-- **Store Owner** — Views their store's ratings and reviewer list
-
----
-
-## Folder Structure
-
-```
-roxiler-fullstack-assessment/
-├── README.md
-├── database/
-│   ├── schema.sql          # Table definitions
-│   └── seed.sql            # Dummy data
-├── backend/
-│   ├── package.json
-│   ├── .env
-│   ├── server.js
-│   ├── config/
-│   │   └── db.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── adminController.js
-│   │   ├── storeController.js
-│   │   └── ratingController.js
-│   ├── middlewares/
-│   │   ├── authMiddleware.js
-│   │   ├── roleMiddleware.js
-│   │   └── validation.js
-│   └── routes/
-│       ├── authRoutes.js
-│       ├── adminRoutes.js
-│       ├── storeRoutes.js
-│       └── ratingRoutes.js
-└── frontend/
-    ├── package.json
-    ├── vite.config.js
-    ├── index.html
-    ├── .env
-    └── src/
-        ├── App.jsx
-        ├── main.jsx
-        ├── pages/
-        │   ├── Login.jsx
-        │   ├── Register.jsx
-        │   ├── AdminDashboard.jsx
-        │   ├── UserDashboard.jsx
-        │   ├── OwnerDashboard.jsx
-        │   └── NotFound.jsx
-        ├── components/
-        │   ├── Navbar.jsx
-        │   ├── StoreTable.jsx
-        │   ├── UserTable.jsx
-        │   ├── RatingModal.jsx
-        │   ├── StarRating.jsx
-        │   ├── Pagination.jsx
-        │   ├── Toast.jsx
-        │   └── ConfirmDialog.jsx
-        ├── services/
-        │   └── api.js
-        ├── utils/
-        │   └── validators.js
-        └── styles/
-            └── global.css
-```
-
----
-
-## MySQL Setup
-
-1. Start your MySQL server.
-2. Create the database and tables:
-   ```bash
-   mysql -u root -p < database/schema.sql
-   ```
-3. Load seed data with correct bcrypt hashes (recommended):
-   ```bash
-   cd backend && npm install && node seed.js
-   ```
-   > Alternatively, use `database/seed.sql` (contains placeholder hashes — update them with output from `node database/generate_seed_hashes.js`).
-
----
-
-## Backend Setup
-
-1. Navigate to the backend folder:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Configure `.env`:
-   ```env
-   PORT=5000
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=your_mysql_password
-   DB_NAME=store_rating_platform
-   JWT_SECRET=your_super_secret_key
-   JWT_EXPIRES_IN=7d
-   ```
-4. Start the server:
-   ```bash
-   npm run dev     # development (nodemon)
-   npm start       # production
-   ```
-
----
-
-## Frontend Setup
-
-1. Navigate to the frontend folder:
-   ```bash
-   cd frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Configure `.env`:
-   ```env
-   VITE_API_BASE_URL=http://localhost:5000/api
-   ```
-4. Start the dev server:
-   ```bash
-   npm run dev
-   ```
-5. Open `http://localhost:5173` in your browser.
-
----
-
-## API Endpoints
-
-### Auth
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/api/auth/register` | Register a new user | Public |
-| POST | `/api/auth/login` | Login | Public |
-| PUT | `/api/auth/change-password` | Update password | Any logged-in user |
-| GET | `/api/auth/profile` | Get current user profile | Any logged-in user |
-
-### Admin (requires admin role)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/admin/dashboard` | Dashboard stats |
-| GET | `/api/admin/users` | List users (filter/sort/paginate) |
-| GET | `/api/admin/users/:id` | User detail |
-| POST | `/api/admin/users` | Create user |
-| PUT | `/api/admin/users/:id` | Update user |
-| DELETE | `/api/admin/users/:id` | Delete user |
-| GET | `/api/admin/stores` | List stores (filter/sort/paginate) |
-| POST | `/api/admin/stores` | Create store |
-| PUT | `/api/admin/stores/:id` | Update store |
-| DELETE | `/api/admin/stores/:id` | Delete store |
-| GET | `/api/admin/owners` | List all store owners |
-
-### Stores
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/stores` | Browse stores with user's rating | user, admin |
-| GET | `/api/stores/owner/dashboard` | Owner dashboard data | owner |
-
-### Ratings
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/api/ratings/stores/:store_id` | Submit or update rating | user |
-| GET | `/api/ratings/stores/:store_id` | Get own rating for a store | user |
-| DELETE | `/api/ratings/stores/:store_id` | Delete rating | user |
+A full-stack web application built using **React.js, Node.js, Express.js, and MySQL**. The application allows users to browse stores, submit ratings, and manage data based on their role. It includes secure authentication, role-based authorization, and a responsive user interface.
 
 ---
 
 ## Features
 
-- **JWT Authentication** with role-based access control
-- **bcrypt** password hashing (salt rounds: 12)
-- **Input validation** — name 20–60 chars, password 8–16 chars with uppercase + special char, address max 400 chars
-- **MySQL connection pooling** for performance
-- **Parameterized queries** to prevent SQL injection
-- **Sorting** (ascending/descending) on all tables
-- **Pagination** on all list views
-- **Search** by name, email, address
-- **Toast notifications** for all actions
-- **Loading spinners** and empty states
-- **Responsive design** using Bootstrap 5 + custom CSS
-- **Protected routes** with role-based redirects
+### System Administrator
 
----
+* Login with admin credentials
+* View dashboard statistics
+* Manage users (Add, Update, Delete)
+* Manage stores
+* Search, sort, and paginate users and stores
 
-## Test Credentials
+### Normal User
 
-| Role | Email | Password |
-|------|-------|----------|
-| System Admin | admin@storerating.com | Admin@123! |
-| Store Owner | owner@storerating.com | Owner@123! |
-| Normal User | alice@example.com | User@1234! |
-| Normal User | bob@example.com | User@1234! |
-| Normal User | carol@example.com | User@1234! |
+* Register and login
+* Browse available stores
+* Search stores by name or address
+* Submit or update ratings (1–5)
+* Change account password
 
-> **Note:** The seed.sql uses pre-hashed passwords. If bcrypt hash generation varies, use the app's register flow to create your own test accounts, or re-hash the passwords by running the seed with your own hash values.
+### Store Owner
+
+* Login to owner dashboard
+* View average rating of owned store
+* See users who submitted ratings
+* Change account password
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** ReactJS 18, React Router DOM v6, Axios, Bootstrap 5, Vite
-- **Backend:** Node.js, Express.js, mysql2, jsonwebtoken, bcryptjs, express-validator
-- **Database:** MySQL 8.0+
+### Frontend
+
+* React.js
+* React Router DOM
+* Axios
+* Bootstrap 5
+* Vite
+
+### Backend
+
+* Node.js
+* Express.js
+* JWT Authentication
+* bcryptjs
+* mysql2
+* express-validator
+
+### Database
+
+* MySQL 8
+
+---
+
+## Project Structure
+
+```
+Store_Rating
+│
+├── backend
+├── frontend
+├── database
+├── README.md
+└── .gitignore
+```
+
+---
+
+## Database Setup
+
+Create the database and tables:
+
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+Seed the database:
+
+```bash
+cd backend
+npm install
+npm run seed
+```
+
+---
+
+## Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file inside the backend folder.
+
+```env
+PORT=5000
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=store_rating_platform
+
+JWT_SECRET=your_secret_key
+```
+
+Start the backend server:
+
+```bash
+npm run dev
+```
+
+Backend runs on:
+
+```
+http://localhost:5000
+```
+
+---
+
+## Frontend Setup
+
+```bash
+cd frontend
+npm install
+```
+
+Create a `.env` file inside the frontend folder.
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Frontend runs on:
+
+```
+http://localhost:5173
+```
+
+---
+
+## API Modules
+
+### Authentication
+
+* User Registration
+* User Login
+* Change Password
+* User Profile
+
+### Admin
+
+* Dashboard Statistics
+* User Management
+* Store Management
+
+### Stores
+
+* View Stores
+* Search Stores
+* Owner Dashboard
+
+### Ratings
+
+* Add Rating
+* Update Rating
+* Delete Rating
+
+---
+
+## Validation
+
+The application validates user input before storing it.
+
+* Name: 20–60 characters
+* Password: 8–16 characters
+* At least one uppercase letter
+* At least one special character
+* Address: Maximum 400 characters
+* Rating: 1 to 5
+
+---
+
+## Test Accounts
+
+| Role  | Email                                                 | Password   |
+| ----- | ----------------------------------------------------- | ---------- |
+| Admin | [admin@storerating.com](mailto:admin@storerating.com) | Admin@123! |
+| Owner | [owner@storerating.com](mailto:owner@storerating.com) | Owner@123! |
+| User  | [alice@example.com](mailto:alice@example.com)         | User@1234! |
+
+---
+
+## Security Features
+
+* JWT-based Authentication
+* Role-based Authorization
+* Password Hashing using bcrypt
+* Parameterized SQL Queries
+* Input Validation
+* Protected API Routes
+
+---
+
+## Future Improvements
+
+* Image upload for stores
+* Email verification
+* Password reset
+* Store categories
+* Dashboard charts
+* Deployment using Render and Railway
+
+---
+
+## Author
+
+**Aditya Talwatkar**
+
+GitHub: https://github.com/AdityaTalwatkar
